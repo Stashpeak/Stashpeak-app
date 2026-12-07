@@ -500,9 +500,12 @@ mod broker_loop_tests {
         static PEM: OnceLock<String> = OnceLock::new();
         PEM.get_or_init(|| {
             use rsa::pkcs8::{EncodePrivateKey, LineEnding};
-            use rsa::RsaPrivateKey;
-            let mut rng = rand::thread_rng();
-            let key = RsaPrivateKey::new(&mut rng, 2048).expect("test RSA keygen");
+            use rsa::{Generate, PrivateKey};
+            // rsa 0.10 takes a rand_core 0.10 RNG, which the crate's own `rand`
+            // 0.8 cannot supply; `generate()` draws from the OS RNG instead.
+            // That fixes the size at PrivateKey::DEFAULT_BITS (3072), which
+            // RS256 accepts as readily as 2048.
+            let key = PrivateKey::generate();
             key.to_pkcs8_pem(LineEnding::LF)
                 .expect("encode test key to PKCS#8 PEM")
                 .to_string()
