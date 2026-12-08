@@ -6,8 +6,8 @@ name: CI
 #
 # NOTE: these jobs report pass/fail but are ADVISORY for now — branch protection
 # / required status checks are unavailable on this repo's current plan (private
-# repo without GitHub Pro/Team; the API returns 403, the same constraint noted
-# in codeql.yml). Once the repo is public or the org upgrades, mark the
+# repo without GitHub Pro/Team; the API returns 403). Once the repo is public
+# or the org upgrades, mark the
 # "Frontend (lint, typecheck, test)" and "Rust (fmt, clippy, test)" checks as
 # required in branch protection so a red run actually blocks merges. See #118.
 on:
