@@ -4,12 +4,12 @@ name: CI
 # typecheck+build, vitest, and `npm audit --omit=dev`; the rust job runs
 # cargo fmt --check, clippy (-D warnings), and cargo test.
 #
-# NOTE: these jobs report pass/fail but are ADVISORY: `main` has no branch
-# protection yet. That used to be a plan limit (private repo without GitHub
-# Pro/Team, the API returned 403, see #118). The repo is public now, so it is
-# simply unset. Mark "Frontend (lint, typecheck, test)" and
-# "Rust (fmt, clippy, test)" as required in branch protection so a red run
-# actually blocks merges.
+# NOTE: "Frontend (lint, typecheck, test)" and the three
+# "Rust (fmt, clippy, test) (<os>)" jobs are REQUIRED checks in `main`'s branch
+# protection (strict, admins included), so renaming a job or a matrix entry
+# here silently blocks every merge until the protection is updated to match.
+# Protection was set on 2026-12-08, once the repo was public. While it was
+# private the plan could not offer it (the API returned 403, see #118).
 on:
   pull_request:
   push:
