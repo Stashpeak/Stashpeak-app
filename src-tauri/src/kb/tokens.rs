@@ -1,4 +1,6 @@
-use rand::RngCore;
+// rand 0.10 renamed rand_core's `RngCore` to `Rng` (the old `Rng` extension
+// trait is now `RngExt`); `fill_bytes` lives on this one.
+use rand::Rng;
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -50,7 +52,7 @@ pub struct TokenInfo {
 /// value is returned to the caller ONCE; only its hash is ever stored.
 fn generate_raw() -> String {
     let mut bytes = [0u8; TOKEN_BYTES];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     format!("{TOKEN_PREFIX}{}", hex::encode(bytes))
 }
 
@@ -64,7 +66,7 @@ fn hash_token(raw: &str) -> String {
 /// Opaque client id (a second random value, distinct from the token).
 fn generate_id() -> String {
     let mut bytes = [0u8; 16];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    rand::rng().fill_bytes(&mut bytes);
     hex::encode(bytes)
 }
 
