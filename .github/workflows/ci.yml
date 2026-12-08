@@ -4,12 +4,12 @@ name: CI
 # typecheck+build, vitest, and `npm audit --omit=dev`; the rust job runs
 # cargo fmt --check, clippy (-D warnings), and cargo test.
 #
-# NOTE: these jobs report pass/fail but are ADVISORY for now — branch protection
-# / required status checks are unavailable on this repo's current plan (private
-# repo without GitHub Pro/Team; the API returns 403). Once the repo is public
-# or the org upgrades, mark the
-# "Frontend (lint, typecheck, test)" and "Rust (fmt, clippy, test)" checks as
-# required in branch protection so a red run actually blocks merges. See #118.
+# NOTE: these jobs report pass/fail but are ADVISORY: `main` has no branch
+# protection yet. That used to be a plan limit (private repo without GitHub
+# Pro/Team, the API returned 403, see #118). The repo is public now, so it is
+# simply unset. Mark "Frontend (lint, typecheck, test)" and
+# "Rust (fmt, clippy, test)" as required in branch protection so a red run
+# actually blocks merges.
 on:
   pull_request:
   push:
