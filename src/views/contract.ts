@@ -419,8 +419,7 @@ export type ResolveRenderer = (
  *  (graft from Design 1). Lets the dev warning / error boundary distinguish
  *  an ABI reject from a duplicate-id reject. */
 export type RegisterResult =
-  | { readonly ok: true }
-  | { readonly ok: false; readonly reason: "abi" | "duplicate-id" };
+  { readonly ok: true } | { readonly ok: false; readonly reason: "abi" | "duplicate-id" };
 
 export interface SlotRegistryOptions {
   /** [V1-IMPL] Injected so registration warnings are testable; default
