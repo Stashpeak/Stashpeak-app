@@ -42,7 +42,7 @@ jsonwebtoken = { version = "12.0.0", features = ["rust_crypto"] }
 notify = "6"
 unicode-normalization = "0.1"
 rand = "0.8"
-sha2 = "0.10"
+sha2 = "0.11"
 hex = "0.4"
 # Cross-platform local IPC (Windows named pipe + Unix domain socket, one API).
 # Used by both the lib (mcp::server listener) and the stashpeak-mcp shim (client).
