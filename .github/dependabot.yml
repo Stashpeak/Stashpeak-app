@@ -1,27 +1,52 @@
 version: 2
+# Groups take only minor + patch updates, so a routine group PR never carries
+# a migration and can be merged as a chore; every major arrives as its own PR
+# (#268). Before this, every group took every update type, so a patch rode in
+# the same PR as TypeScript 7 or notify 8, nothing could merge, and four group
+# PRs sat conflicting from August to December. Schedule, cooldown and the
+# TypeScript-major ignore mirror the sibling SimLauncher repo, where the same
+# setup merges routinely.
 updates:
-  # JS dependencies (root package.json). Grouped so updates land as a couple of
-  # reviewable PRs instead of one per package; production deps stay separate from
-  # dev deps so a runtime change still gets its own PR. The "chore" commit prefix
+  # JS dependencies (root package.json). Production deps stay separate from dev
+  # deps so a runtime change still gets its own PR. The "chore" commit prefix
   # keeps Dependabot's PR titles Conventional-Commit shaped so the pr-title check
   # passes for them.
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 5
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      # TS 7 is the native-compiler rewrite; moving to it is a deliberate
+      # migration, not a Dependabot bump (same call as SimLauncher).
+      - dependency-name: "typescript"
+        update-types:
+          - "version-update:semver-major"
     groups:
       production-dependencies:
         dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
       development-dependencies:
         dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
 
+  # Actions stay one group of all update types, as in SimLauncher: an action
+  # major is usually a runtime bump with no API change. Exception worth eyeing:
+  # tauri-apps/tauri-action drives release.yml, which only a release exercises.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 5
     commit-message:
       prefix: "chore"
       include: "scope"
@@ -35,13 +60,40 @@ updates:
   - package-ecosystem: "cargo"
     directory: "/src-tauri"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    cooldown:
+      default-days: 5
     commit-message:
       prefix: "chore"
       include: "scope"
+    # Two groups, because Dependabot's update types are plain SemVer while
+    # Cargo's are not: Dependabot labels rand 0.8 -> 0.9 "minor", but under
+    # Cargo's rules a 0.x minor is a breaking change. So patches of every crate
+    # share one group, minors share another that excludes our direct 0.x
+    # crates, and a 0.x minor (like every major) comes as its own PR. Keep the
+    # exclude list in step with the 0.x entries in src-tauri/Cargo.toml.
+    # (Cargo has no dependency-type matcher, unlike npm, so it is split by
+    # update type instead.)
     groups:
-      # Cargo doesn't support the dependency-type group matcher (npm/pip/etc.
-      # only), so bundle all crate updates into one grouped PR.
-      cargo:
+      cargo-patch:
         patterns:
           - "*"
+        update-types:
+          - "patch"
+      cargo-minor:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "async-trait"
+          - "chrono"
+          - "hex"
+          - "rand"
+          - "reqwest"
+          - "rsa"
+          - "rusqlite"
+          - "sha2"
+          - "tracing"
+          - "tracing-subscriber"
+          - "unicode-normalization"
+        update-types:
+          - "minor"
