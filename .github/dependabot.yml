@@ -39,8 +39,9 @@ updates:
           - "patch"
 
   # Actions stay one group of all update types, as in SimLauncher: an action
-  # major is usually a runtime bump with no API change. Exception worth eyeing:
-  # tauri-apps/tauri-action drives release.yml, which only a release exercises.
+  # major is usually a runtime bump with no API change. The exception is
+  # tauri-apps/tauri-action, which drives release.yml and which only a release
+  # exercises.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -50,6 +51,13 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    ignore:
+      # Held at v0 (#284). v1 rewrites the release name and body from every
+      # matrix job, which can wipe the notes release.yml generates in its
+      # Windows leg. Remove this entry when release.yml moves to v1 (#283).
+      - dependency-name: "tauri-apps/tauri-action"
+        update-types:
+          - "version-update:semver-major"
     groups:
       github-actions:
         patterns:
