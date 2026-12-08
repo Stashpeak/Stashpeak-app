@@ -35,11 +35,11 @@ Only the latest release receives security fixes.
 
 ## Known accepted dependency risks
 
-Two advisories surfaced by Dependabot cannot be resolved by a version bump today: the only patched version is unreachable because an upstream dependency pins an older line. Rather than silently closing them, they are tracked here — and dismissed in Dependabot with a link to this section — and re-evaluated on the trigger noted below. See #171 for the full Dependabot enablement sweep.
+None are open. The two this section tracked cleared with the Tauri 2.13 update (#263):
 
-| Advisory | Package (locked) | Scope | Why accepted | Re-check trigger |
-| --- | --- | --- | --- | --- |
-| [GHSA-cq8v-f236-94qc](https://github.com/advisories/GHSA-cq8v-f236-94qc) | `rand` 0.7.3 | **Build-time only** | Reachable only across a **`[build-dependencies]`** edge: `selectors —(build-dep)→ phf_codegen → phf_generator → rand 0.7.3` (perfect-hash codegen run inside `selectors`' build script). `selectors` / `kuchikiki` / `tauri-utils` are pulled by the `tauri` runtime crate, but because the `selectors → phf_codegen` edge is a build dependency, `rand` 0.7.3 is **not linked into the runtime binary** — `cargo tree -i rand@0.7.3 -e normal` prints nothing. The advisory (unsoundness when a custom logger calls `rand::rng()`) is unreachable from compile-time codegen. No semver-compatible fix exists for the 0.7 line; the runtime copy (`rand` 0.9.3, via `tauri-plugin-notification`) and the build/dev copy (0.8.6) are already patched. | Next Tauri **minor/major** that drops `kuchikiki` or moves `tauri-utils` off `rand` 0.7. |
-| [GHSA-wrw7-89jp-8q8g](https://github.com/advisories/GHSA-wrw7-89jp-8q8g) | `glib` 0.18.5 | **Linux target only** | Transitive via `gtk 0.18`, which is pinned by Tauri's Linux webview stack (`wry`/`tao`). `glib 0.20` is unreachable (`gtk 0.18.2` requires `glib ^0.18`), so the only fix is an upstream Tauri move to the gtk-0.20 stack. The crate does not compile on the Windows or macOS targets, and the soundness issue in `VariantStrIter` is not exercised by our usage. | Any Tauri release, **minor or major**, that moves the Linux webview stack to **gtk 0.20** (tracked in #51). Tauri 2.13.0 (2026-11-28) already moved it to gtk 0.19 in a minor release, but `glib` 0.19 is still inside the advisory's range (`< 0.20`), so that step alone does not clear it. |
+- [GHSA-cq8v-f236-94qc](https://github.com/advisories/GHSA-cq8v-f236-94qc), `rand` 0.7.3 (build-time only). It came in through `kuchikiki → selectors 0.24 → phf_codegen 0.8`. Tauri 2.13 no longer pulls `kuchikiki`, and `rand` 0.7 is gone from `Cargo.lock`.
+- [GHSA-wrw7-89jp-8q8g](https://github.com/advisories/GHSA-wrw7-89jp-8q8g), `glib` 0.18.5 (Linux only, #51). Tauri 2.13 moved the Linux webview stack to gtk 0.19, which builds on `glib` 0.22, outside the advisory's range (`< 0.20`).
 
-_Last reviewed: 2026-12-07 (#260 Dependabot sweep; both rows still hold)._
+Sometimes an advisory cannot be fixed by a version bump, because an upstream dependency pins the vulnerable line. Record it here with its scope, why it is accepted and what should trigger a re-check. Then dismiss it in Dependabot with a link to this section rather than closing it silently. See #171 for the original Dependabot enablement sweep.
+
+_Last reviewed: 2026-12-08 (#263)._
