@@ -66,12 +66,34 @@ updates:
     commit-message:
       prefix: "chore"
       include: "scope"
+    # Two groups, because Dependabot's update types are plain SemVer while
+    # Cargo's are not: Dependabot labels rand 0.8 -> 0.9 "minor", but under
+    # Cargo's rules a 0.x minor is a breaking change. So patches of every crate
+    # share one group, minors share another that excludes our direct 0.x
+    # crates, and a 0.x minor (like every major) comes as its own PR. Keep the
+    # exclude list in step with the 0.x entries in src-tauri/Cargo.toml.
+    # (Cargo has no dependency-type matcher, unlike npm, so it is split by
+    # update type instead.)
     groups:
-      # Cargo doesn't support the dependency-type group matcher (npm/pip/etc.
-      # only), so all crates share one group; majors still come separately.
-      cargo:
+      cargo-patch:
         patterns:
           - "*"
         update-types:
-          - "minor"
           - "patch"
+      cargo-minor:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "async-trait"
+          - "chrono"
+          - "hex"
+          - "rand"
+          - "reqwest"
+          - "rsa"
+          - "rusqlite"
+          - "sha2"
+          - "tracing"
+          - "tracing-subscriber"
+          - "unicode-normalization"
+        update-types:
+          - "minor"
