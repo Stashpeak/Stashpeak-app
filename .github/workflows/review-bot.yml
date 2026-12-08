@@ -19,8 +19,17 @@ jobs:
     concurrency:
       group: review-bot-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: true
+    # The actor check keeps Dependabot PRs out (#281, same as SimLauncher #909).
+    # GitHub runs their `pull_request` workflows with no repository secrets, so
+    # REVIEWBOT_PAT resolves empty and the private checkout dies on "Input
+    # required and not supplied: token". The fork guard does not catch them,
+    # because Dependabot branches live in this repo. The `issue_comment` branch
+    # is untouched on purpose: it runs where secrets resolve, so a manual
+    # `@stashpeakbot` on a Dependabot PR that deserves a look (a Tauri bump,
+    # say) still reviews it.
     if: >-
       (github.event_name == 'pull_request' &&
+       github.actor != 'dependabot[bot]' &&
        github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'issue_comment' &&
        github.event.issue.pull_request &&
