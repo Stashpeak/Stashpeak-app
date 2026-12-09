@@ -21,8 +21,11 @@ export function ProductNode({ data }: NodeProps<ProductGraphNode>) {
         position={Position.Bottom}
         className="map-node-handle-hidden"
       />
+      {/* An unlinked product dims its contents, not the card itself. The card
+          is opaque so edges behind it stay hidden, and opacity on the card
+          would let them show through again (#293). */}
       <div
-        className={`glass-surface map-node-surface rounded-[22px] border border-[var(--glass-border)] px-3.5 py-3${data.isLinked ? "" : " opacity-[0.76]"}`}
+        className={`glass-surface map-node-surface rounded-[22px] border border-[var(--glass-border)] px-3.5 py-3${data.isLinked ? "" : " *:opacity-[0.76]"}`}
       >
         {/* The badge and the reset button get a row of their own. At 172 px they
             used to share one with the caption and title, which left the title a

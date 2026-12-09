@@ -439,7 +439,9 @@
   }
 
   .map-node-tone {
-    --map-node-surface-fill: color-mix(in srgb, var(--map-tone-accent) 16%, transparent);
+    /* Opaque on purpose: over a transparent base, an edge routed behind a card
+       showed straight through it and read as if drawn across the card (#293). */
+    --map-node-surface-fill: color-mix(in srgb, var(--map-tone-accent) 16%, var(--bg-surface));
     --map-node-badge-fill: color-mix(in srgb, var(--map-tone-accent) 22%, transparent);
     --map-node-badge-border: color-mix(in srgb, var(--map-tone-accent) 38%, transparent);
     --map-node-badge-text: color-mix(in srgb, var(--text-primary) 76%, var(--map-tone-accent) 24%);
