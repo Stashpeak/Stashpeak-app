@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  applyNodeChanges,
   Background,
   BackgroundVariant,
   Controls,
@@ -8,7 +7,7 @@ import {
   ReactFlow,
   useEdgesState,
   useNodesState,
-  type NodeChange,
+  type NodeChangeset,
   type ReactFlowInstance,
 } from "@xyflow/react";
 import { useSpendData } from "../hooks/useSpendData";
@@ -279,18 +278,14 @@ export function MapView() {
   }, []);
 
   const handleNodesChange = useCallback(
-    (changes: NodeChange<MapNode>[]) => {
-      const changedPositionIds = new Set(
-        changes
-          .filter(
-            (change): change is Extract<NodeChange<MapNode>, { type: "position" }> =>
-              change.type === "position",
-          )
-          .map((change) => change.id),
-      );
+    (changes: NodeChangeset<MapNode>) => {
+      const changedPositionIds = new Set(changes.getByType("position").map((change) => change.id));
 
+      // React Flow builds a fresh changeset for every emit and never clears it,
+      // so applying it later inside the state updater is safe (useNodesState
+      // does the same).
       setNodes((currentNodes) => {
-        const nextNodes = applyNodeChanges(changes, currentNodes);
+        const nextNodes = changes.applyTo(currentNodes);
         const repositionedNodes = moveProviderRelativeNodesWithProviders(currentNodes, nextNodes);
 
         if (changedPositionIds.size > 0) {
@@ -361,7 +356,9 @@ export function MapView() {
     if (!reactFlow || nodes.length === 0) return;
 
     const frame = window.requestAnimationFrame(() => {
-      void reactFlow.fitView({ duration: 420, padding: 0.18 });
+      // React Flow 13 reads a bare number as pixels. "7.6%" per side is what
+      // the old unitless 0.18 produced: the graph filled 1 / 1.18 of the view.
+      void reactFlow.fitView({ duration: 420, padding: "7.6%" });
     });
 
     return () => {
@@ -535,6 +532,11 @@ export function MapView() {
           <div className="glass-surface stashpeak-map min-h-0 flex-1 overflow-hidden rounded-[28px] p-2 [--glass-surface-fill:var(--glass-bg)]">
             <ReactFlow<MapNode, MapEdge>
               fitView
+              // React Flow 13 follows the app's data-theme by default, and its
+              // dark defaults paint an opaque #141414 behind the glass surface.
+              // The map is themed through our own variables, so keep the light
+              // defaults React Flow 12 always used.
+              forceColorMode="light"
               minZoom={0.45}
               maxZoom={1.8}
               nodes={nodes}
