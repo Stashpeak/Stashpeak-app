@@ -1,6 +1,12 @@
+import { NodeChangeset } from "@xyflow/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildGraph, type MapEdge, type MapNode } from "./mapGraph";
+import {
+  buildGraph,
+  moveProviderRelativeNodesWithProviders,
+  type MapEdge,
+  type MapNode,
+} from "./mapGraph";
 import {
   EMPTY_PROVIDER_STATES,
   type ProviderDefinition,
@@ -325,5 +331,52 @@ describe("buildGraph behavioral invariants", () => {
     expect(linked?.type === "subscription" && typeof linked.data.onToggleLink).toBe("function");
     expect(standalone?.type === "subscription" && standalone.data.linkState).toBe("standalone");
     expect(standalone?.type === "subscription" && standalone.data.onToggleLink).toBeUndefined();
+  });
+});
+
+// MapView's handleNodesChange runs exactly this pipeline on every drag. It
+// depends on two React Flow 13 behaviours: getByType("position") names the
+// moved nodes, and applyTo returns new node objects instead of mutating the
+// current ones. If applyTo mutated, the provider's old and new positions would
+// match, the delta would be zero and its children would stay behind (#291).
+describe("node changes from React Flow", () => {
+  it("drags a provider's products and linked subscriptions along with it", () => {
+    const { nodes } = buildGraph(
+      options({
+        providers: [ANTHROPIC],
+        states: statesWith({ anthropic: { tag: "loading" } }),
+        subscriptions: [makeSub({ id: 1, name: "Claude Pro", provider: "Anthropic" })],
+      }),
+    );
+    const provider = nodes.find((node) => node.id === "provider:anthropic")!;
+    const children = nodes.filter(
+      (node) =>
+        (node.type === "product" && node.data.parentProviderNodeId === provider.id) ||
+        (node.type === "subscription" && node.data.linkedProviderNodeId === provider.id),
+    );
+    expect(children.map((node) => node.type)).toEqual(
+      expect.arrayContaining(["product", "subscription"]),
+    );
+    const before = new Map(nodes.map((node) => [node.id, { ...node.position }]));
+
+    const changes = new NodeChangeset<MapNode>([
+      {
+        id: provider.id,
+        type: "position",
+        position: { x: provider.position.x + 50, y: provider.position.y - 30 },
+        dragging: true,
+      },
+    ]);
+    const next = moveProviderRelativeNodesWithProviders(nodes, changes.applyTo(nodes));
+
+    expect(changes.getByType("position").map((change) => change.id)).toEqual([provider.id]);
+    expect(nodes.find((node) => node.id === provider.id)!.position).toEqual(
+      before.get(provider.id),
+    );
+    for (const node of next) {
+      const start = before.get(node.id)!;
+      const moved = node.id === provider.id || children.some((child) => child.id === node.id);
+      expect(node.position).toEqual(moved ? { x: start.x + 50, y: start.y - 30 } : start);
+    }
   });
 });
