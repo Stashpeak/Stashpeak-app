@@ -13,7 +13,7 @@ export function SubscriptionNode({ data }: NodeProps<SubscriptionGraphNode>) {
       <div className="glass-surface map-node-surface rounded-[24px] border border-[var(--glass-border)] px-4 py-4">
         <div className="map-node-drag-handle flex cursor-grab items-start justify-between gap-3 active:cursor-grabbing">
           <div className="min-w-0">
-            <p className="text-[10px] uppercase tracking-[0.24em] text-[var(--text-muted)]">
+            <p className="truncate text-[10px] uppercase tracking-[0.24em] text-[var(--text-muted)]">
               {data.caption}
             </p>
             <h3 className="mt-1 truncate text-base font-medium text-[var(--text-primary)]">
