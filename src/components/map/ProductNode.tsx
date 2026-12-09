@@ -72,10 +72,16 @@ export function ProductNode({ data }: NodeProps<ProductGraphNode>) {
         </div>
 
         <div className="map-node-drag-handle mt-2 cursor-grab active:cursor-grabbing">
-          <p className="truncate text-[9px] uppercase tracking-[0.22em] text-[var(--text-muted)]">
+          <p
+            title={data.caption}
+            className="truncate text-[9px] uppercase tracking-[0.22em] text-[var(--text-muted)]"
+          >
             {data.caption}
           </p>
-          <h3 className="mt-1 line-clamp-2 text-sm font-medium text-[var(--text-primary)]">
+          <h3
+            title={data.title}
+            className="mt-1 line-clamp-2 text-sm font-medium text-[var(--text-primary)]"
+          >
             {data.title}
           </h3>
         </div>
