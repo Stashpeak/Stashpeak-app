@@ -22,8 +22,13 @@
   font-display: swap;
 }
 
-@import "@xyflow/react/dist/style.css";
+/* Order matters. React Flow 13 ships its CSS inside `@layer xyflow`, and a layer
+   declared before Tailwind's ranks below them: preflight's `* { margin: 0;
+   border: 0 solid }` would then strip React Flow's own panel and control
+   styles. Importing it after Tailwind makes it the last layer, which keeps the
+   cascade React Flow 12 had, when its unlayered CSS beat every Tailwind layer. */
 @import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
 
 @theme {
   --color-primary: #ad46ff;
