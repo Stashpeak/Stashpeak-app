@@ -83,7 +83,7 @@ exports[`buildGraph golden snapshots > hidden products collapse covers-edges int
       "id": "subscription:1",
       "position": {
         "x": 138,
-        "y": 560,
+        "y": 596,
       },
       "type": "subscription",
     },
@@ -242,7 +242,7 @@ exports[`buildGraph golden snapshots > live (ok) provider renders formatted spen
       "id": "subscription:1",
       "position": {
         "x": 278,
-        "y": 560,
+        "y": 596,
       },
       "type": "subscription",
     },
@@ -526,7 +526,7 @@ exports[`buildGraph golden snapshots > multi-provider with linked and standalone
       "id": "subscription:1",
       "position": {
         "x": 278,
-        "y": 560,
+        "y": 596,
       },
       "type": "subscription",
     },
@@ -551,7 +551,7 @@ exports[`buildGraph golden snapshots > multi-provider with linked and standalone
       "id": "subscription:2",
       "position": {
         "x": 942,
-        "y": 560,
+        "y": 596,
       },
       "type": "subscription",
     },
@@ -573,7 +573,7 @@ exports[`buildGraph golden snapshots > multi-provider with linked and standalone
       "id": "subscription:3",
       "position": {
         "x": 1440,
-        "y": 560,
+        "y": 596,
       },
       "type": "subscription",
     },
@@ -924,7 +924,7 @@ exports[`buildGraph golden snapshots > suppressed link forces a linked subscript
       "id": "subscription:1",
       "position": {
         "x": 776,
-        "y": 560,
+        "y": 596,
       },
       "type": "subscription",
     },

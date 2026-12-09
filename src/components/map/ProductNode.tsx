@@ -21,19 +21,19 @@ export function ProductNode({ data }: NodeProps<ProductGraphNode>) {
         position={Position.Bottom}
         className="map-node-handle-hidden"
       />
+      {/* An unlinked product dims its contents, not the card itself. The card
+          is opaque so edges behind it stay hidden, and opacity on the card
+          would let them show through again (#293). */}
       <div
-        className={`glass-surface map-node-surface rounded-[22px] border border-[var(--glass-border)] px-3.5 py-3${data.isLinked ? "" : " opacity-[0.76]"}`}
+        className={`glass-surface map-node-surface rounded-[22px] border border-[var(--glass-border)] px-3.5 py-3${data.isLinked ? "" : " *:opacity-[0.76]"}`}
       >
-        <div className="flex items-start gap-2">
-          <div className="map-node-drag-handle flex min-w-0 flex-1 cursor-grab items-start justify-between gap-2 active:cursor-grabbing">
-            <div className="min-w-0">
-              <p className="text-[9px] uppercase tracking-[0.22em] text-[var(--text-muted)]">
-                {data.caption}
-              </p>
-              <h3 className="mt-1 truncate text-sm font-medium text-[var(--text-primary)]">
-                {data.title}
-              </h3>
-            </div>
+        {/* The badge and the reset button get a row of their own. At 172 px they
+            used to share one with the caption and title, which left the title a
+            couple of letters wide (#293). min-h-7 keeps the row the reset
+            button's height, so the card does not grow when the button appears
+            after a drag. */}
+        <div className="flex min-h-7 items-center gap-2">
+          <div className="map-node-drag-handle flex min-w-0 flex-1 cursor-grab items-center self-stretch active:cursor-grabbing">
             <span className="map-node-badge shrink-0 rounded-full border px-2 py-1 text-[8px] uppercase tracking-[0.16em]">
               {data.statusLabel}
             </span>
@@ -69,6 +69,21 @@ export function ProductNode({ data }: NodeProps<ProductGraphNode>) {
               </svg>
             </button>
           ) : null}
+        </div>
+
+        <div className="map-node-drag-handle mt-2 cursor-grab active:cursor-grabbing">
+          <p
+            title={data.caption}
+            className="truncate text-[9px] uppercase tracking-[0.22em] text-[var(--text-muted)]"
+          >
+            {data.caption}
+          </p>
+          <h3
+            title={data.title}
+            className="mt-1 line-clamp-2 text-sm font-medium text-[var(--text-primary)]"
+          >
+            {data.title}
+          </h3>
         </div>
 
         {data.description ? (

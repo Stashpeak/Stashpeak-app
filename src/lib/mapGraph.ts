@@ -332,7 +332,10 @@ export function buildGraph({
   const PROVIDER_MIN_HEIGHT = 220;
   const PROVIDER_COLUMN_GAP = 112;
   const PRODUCT_WIDTH = 172;
-  const PRODUCT_MIN_HEIGHT = 188;
+  // 188 until the product card gave its status badge a row of its own (#293).
+  // The extra 36 px (the 28 px row plus its 8 px gap) also moves the linked
+  // subscriptions down, so they keep their distance below the taller cards.
+  const PRODUCT_MIN_HEIGHT = 224;
   const PRODUCT_ROW_GAP = 18;
   const PRODUCT_OFFSET_Y = PROVIDER_MIN_HEIGHT + 40;
   const SUBSCRIPTION_WIDTH = 236;
